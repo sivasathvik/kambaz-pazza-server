@@ -1,0 +1,91 @@
+[
+  { "_id": "P1", "course": "RS101", "type": "QUESTION",
+    "summary": "Grade for Assignment 1 not showing up",
+    "details": "<p>Hi Professor, I submitted hw1 on time but my grade still shows as missing in the gradebook. Could you check whether it came through?</p>",
+    "folders": ["F1"], "author": "123", "visibility": "ALL", "visibleTo": [],
+    "views": 12, "viewedBy": ["123", "678"], "daysAgo": 0, "time": "14:30" },
+
+  { "_id": "P2", "course": "RS101", "type": "NOTE",
+    "summary": "Office hours moved to Thursday this week",
+    "details": "<p>I have a conflict on Wednesday, so office hours are on <b>Thursday 3pm to 5pm</b> this week only. Same room.</p>",
+    "folders": ["F11", "F9"], "author": "678", "visibility": "ALL", "visibleTo": [],
+    "views": 31, "viewedBy": ["678", "123", "234", "456"], "daysAgo": 0, "time": "09:15" },
+
+  { "_id": "P3", "course": "RS101", "type": "QUESTION",
+    "summary": "Can we use external libraries in the project?",
+    "details": "<p>For the final project, are we allowed to pull in extra npm packages, or should everything be built with what the course covered?</p>",
+    "folders": ["F7"], "author": "234", "visibility": "ALL", "visibleTo": [],
+    "views": 8, "viewedBy": ["234"], "daysAgo": 1, "time": "16:00" },
+
+  { "_id": "P4", "course": "RS101", "type": "QUESTION",
+    "summary": "Private question about my exam accommodation",
+    "details": "<p>I have an accommodation letter from the disability office. Who should I send it to before the midterm?</p>",
+    "folders": ["F8"], "author": "345", "visibility": "SELECTED", "visibleTo": ["INSTRUCTORS"],
+    "views": 3, "viewedBy": ["345"], "daysAgo": 1, "time": "20:45" },
+
+  { "_id": "P5", "course": "RS101", "type": "QUESTION",
+    "summary": "hw2 question 3 wording is ambiguous",
+    "details": "<p>Question 3 asks for the thrust coefficient but does not say whether to assume sea level or vacuum. Which one should we use?</p>",
+    "folders": ["F2"], "author": "456", "visibility": "ALL", "visibleTo": [],
+    "views": 19, "viewedBy": ["456", "678", "123"], "daysAgo": 2, "time": "11:00" },
+
+  { "_id": "P6", "course": "RS101", "type": "NOTE",
+    "summary": "Study group forming for the midterm",
+    "details": "<p>A few of us are meeting in the library on Sunday afternoon to go through past problems. Reply here if you want to join.</p>",
+    "folders": ["F8", "F10"], "author": "123", "visibility": "ALL", "visibleTo": [],
+    "views": 24, "viewedBy": ["123", "234"], "daysAgo": 3, "time": "18:20" },
+
+  { "_id": "P7", "course": "RS101", "type": "QUESTION",
+    "summary": "Is the Friday lecture recorded?",
+    "details": "<p>I have a clinic appointment on Friday morning. Will the lecture be recorded and posted afterwards?</p>",
+    "folders": ["F9"], "author": "234", "visibility": "ALL", "visibleTo": [],
+    "views": 15, "viewedBy": ["234", "678"], "daysAgo": 4, "time": "08:05" },
+
+  { "_id": "P8", "course": "RS101", "type": "QUESTION",
+    "summary": "Deadline extension request for hw3",
+    "details": "<p>I would like to ask about an extension for hw3. Sending this only to the teaching staff since it involves personal circumstances.</p>",
+    "folders": ["F3"], "author": "123", "visibility": "SELECTED", "visibleTo": ["INSTRUCTORS", "678"],
+    "views": 4, "viewedBy": ["123", "678"], "daysAgo": 5, "time": "22:10" },
+
+  { "_id": "P9", "course": "RS101", "type": "QUESTION",
+    "summary": "Which textbook chapters cover the nozzle equations?",
+    "details": "<p>The slides reference the nozzle derivation but I cannot find it in the reading list. Which chapter should I be looking at?</p>",
+    "folders": ["F1", "F2"], "author": "345", "visibility": "ALL", "visibleTo": [],
+    "views": 11, "viewedBy": ["345", "456"], "daysAgo": 6, "time": "13:40" },
+
+  { "_id": "P10", "course": "RS101", "type": "NOTE",
+    "summary": "Welcome to the course, start here",
+    "details": "<p>Welcome everyone. Post questions here rather than emailing, so the whole class benefits from the answers. Use folders so posts stay findable.</p>",
+    "folders": ["F9"], "author": "678", "visibility": "ALL", "visibleTo": [],
+    "views": 58, "viewedBy": ["678", "123", "234", "345", "456"], "daysAgo": 10, "time": "10:00" },
+
+  { "_id": "P11", "course": "RS101", "type": "QUESTION",
+    "summary": "Lab equipment booking is full every slot",
+    "details": "<p>Every slot on the booking system shows as taken for the next two weeks. Are more slots being opened up?</p>",
+    "folders": ["F10"], "author": "456", "visibility": "ALL", "visibleTo": [],
+    "views": 17, "viewedBy": ["456"], "daysAgo": 12, "time": "15:25" },
+
+  { "_id": "P12", "course": "RS101", "type": "QUESTION",
+    "summary": "Typo in the hw1 solution key",
+    "details": "<p>The solution key gives 450 seconds for part b, but working through it I get 405. Could someone confirm which is right?</p>",
+    "folders": ["F1"], "author": "234", "visibility": "ALL", "visibleTo": [],
+    "views": 22, "viewedBy": ["234", "678", "456"], "daysAgo": 17, "time": "19:50" },
+
+  { "_id": "P13", "course": "RS102", "type": "QUESTION",
+    "summary": "Wind tunnel report format question",
+    "details": "<p>Should the wind tunnel report follow the same structure as the first lab writeup, or is there a separate template?</p>",
+    "folders": ["F12"], "author": "789", "visibility": "ALL", "visibleTo": [],
+    "views": 9, "viewedBy": ["789"], "daysAgo": 0, "time": "11:45" },
+
+  { "_id": "P14", "course": "RS102", "type": "NOTE",
+    "summary": "Reading for next week posted",
+    "details": "<p>The airfoil chapter is now up under logistics. Read sections one through four before Tuesday.</p>",
+    "folders": ["F20"], "author": "234", "visibility": "ALL", "visibleTo": [],
+    "views": 14, "viewedBy": ["234", "567"], "daysAgo": 2, "time": "17:30" },
+
+  { "_id": "P15", "course": "RS102", "type": "QUESTION",
+    "summary": "Lift coefficient plot looks inverted",
+    "details": "<p>My lift coefficient plot slopes downward as angle of attack increases, which seems backwards. Has anyone else seen this?</p>",
+    "folders": ["F13", "F21"], "author": "890", "visibility": "ALL", "visibleTo": [],
+    "views": 6, "viewedBy": ["890"], "daysAgo": 9, "time": "12:15" }
+]

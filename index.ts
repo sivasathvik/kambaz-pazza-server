@@ -10,6 +10,9 @@ import CourseRoutes from "./Kambaz/Courses/routes";
 import ModuleRoutes from "./Kambaz/Modules/routes";
 import AssignmentRoutes from "./Kambaz/Assignments/routes";
 import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
+import pazzaDb from "./Pazza/Database";
+import FolderRoutes from "./Pazza/Folders/routes";
+import PazzaUserRoutes from "./Pazza/Users/routes";
 const app = express();
 app.use(cors({
   credentials: true,
@@ -34,6 +37,13 @@ CourseRoutes(app, db);
 ModuleRoutes(app, db);
 AssignmentRoutes(app, db);
 EnrollmentRoutes(app, db);
+// ---- Pazza (plan Section 11 step 7) ----
+// Add the Pazza arrays onto the SAME db object (not a copy), so Pazza always
+// sees the users, courses and enrollments that the Kambaz DAOs update.
+Object.assign(db, pazzaDb);
+FolderRoutes(app, db);
+PazzaUserRoutes(app, db);
+// P2 adds PostRoutes(app, db); P3 adds AnswerRoutes(app, db) and FollowupRoutes(app, db).
 Lab5(app);
 Hello(app);
 app.listen(process.env.PORT || 4000);

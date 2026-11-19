@@ -1,0 +1,49 @@
+[
+  { "_id": "A1", "post": "P1", "author": "678", "authorRole": "INSTRUCTOR",
+    "text": "<p>We are looking into it. The gradebook sync failed for a few submissions, so it should show up by tomorrow.</p>",
+    "daysAgo": 0, "time": "15:10" },
+
+  { "_id": "A2", "post": "P3", "author": "123", "authorRole": "STUDENT",
+    "text": "<p>Last semester they allowed small utility packages as long as you mention them in the README.</p>",
+    "daysAgo": 1, "time": "17:30" },
+  { "_id": "A3", "post": "P3", "author": "678", "authorRole": "INSTRUCTOR",
+    "text": "<p>Yes, extra npm packages are fine. List each one in your README and explain why you used it.</p>",
+    "daysAgo": 0, "time": "09:00" },
+
+  { "_id": "A4", "post": "P4", "author": "456", "authorRole": "INSTRUCTOR",
+    "text": "<p>Please send the letter to the course email. We will set up your exam room before the midterm.</p>",
+    "daysAgo": 0, "time": "10:20" },
+
+  { "_id": "A5", "post": "P5", "author": "678", "authorRole": "INSTRUCTOR",
+    "text": "<p>Assume <b>sea level</b> for question 3. I will update the handout.</p>",
+    "daysAgo": 2, "time": "13:15" },
+
+  { "_id": "A6", "post": "P7", "author": "345", "authorRole": "STUDENT",
+    "text": "<p>The Friday lectures have been recorded so far. They show up under Zoom about an hour later.</p>",
+    "daysAgo": 4, "time": "09:30" },
+
+  { "_id": "A7", "post": "P9", "author": "234", "authorRole": "STUDENT",
+    "text": "<p>It is in chapter 3, section 3.4. The slides use different symbols than the book.</p>",
+    "daysAgo": 5, "time": "10:00" },
+  { "_id": "A8", "post": "P9", "author": "456", "authorRole": "INSTRUCTOR",
+    "text": "<p>Chapter 3.4 is right. Chapter 4.1 also has a worked example.</p>",
+    "daysAgo": 5, "time": "12:00" },
+
+  { "_id": "A9", "post": "P12", "author": "678", "authorRole": "INSTRUCTOR",
+    "text": "<p>Good catch, 405 seconds is correct. The key has been fixed.</p>",
+    "daysAgo": 16, "time": "09:00" },
+  { "_id": "A10", "post": "P12", "author": "123", "authorRole": "STUDENT",
+    "text": "<p>I also got 405, so I think the key has a typo.</p>",
+    "daysAgo": 17, "time": "21:00" },
+
+  { "_id": "A11", "post": "P13", "author": "123", "authorRole": "STUDENT",
+    "text": "<p>I think it uses the same structure as the first lab, plus a section for the tunnel setup.</p>",
+    "daysAgo": 0, "time": "13:00" },
+
+  { "_id": "A12", "post": "P15", "author": "789", "authorRole": "INSTRUCTOR",
+    "text": "<p>Check the sign convention for angle of attack in your script. It is probably flipped.</p>",
+    "daysAgo": 8, "time": "10:00" },
+  { "_id": "A13", "post": "P15", "author": "234", "authorRole": "STUDENT",
+    "text": "<p>Mine did the same until I swapped the order of the columns in the data file.</p>",
+    "daysAgo": 9, "time": "14:00" }
+]

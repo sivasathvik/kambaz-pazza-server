@@ -1,0 +1,53 @@
+[
+  { "_id": "FU1", "post": "P1", "parent": null, "author": "123",
+    "text": "Should I resubmit in the meantime, just in case?", "resolved": false,
+    "daysAgo": 0, "time": "15:45" },
+  { "_id": "FU2", "post": "P1", "parent": "FU1", "author": "678",
+    "text": "No need to resubmit. Your original submission is safe.", "resolved": false,
+    "daysAgo": 0, "time": "16:10" },
+  { "_id": "FU3", "post": "P1", "parent": "FU2", "author": "123",
+    "text": "Great, thank you!", "resolved": false,
+    "daysAgo": 0, "time": "16:30" },
+
+  { "_id": "FU4", "post": "P3", "parent": null, "author": "345",
+    "text": "Does that include CSS frameworks like Tailwind?", "resolved": true,
+    "daysAgo": 1, "time": "18:00" },
+  { "_id": "FU5", "post": "P3", "parent": "FU4", "author": "678",
+    "text": "Yes, Tailwind is fine too.", "resolved": false,
+    "daysAgo": 0, "time": "09:05" },
+
+  { "_id": "FU6", "post": "P5", "parent": null, "author": "123",
+    "text": "Is question 4 also at sea level?", "resolved": false,
+    "daysAgo": 2, "time": "14:00" },
+
+  { "_id": "FU7", "post": "P6", "parent": null, "author": "234",
+    "text": "I'm in. What time on Sunday?", "resolved": true,
+    "daysAgo": 3, "time": "19:00" },
+  { "_id": "FU8", "post": "P6", "parent": "FU7", "author": "123",
+    "text": "2pm, second floor of the library.", "resolved": false,
+    "daysAgo": 3, "time": "19:30" },
+  { "_id": "FU9", "post": "P6", "parent": "FU8", "author": "345",
+    "text": "Count me in as well.", "resolved": false,
+    "daysAgo": 2, "time": "08:00" },
+
+  { "_id": "FU10", "post": "P10", "parent": null, "author": "567",
+    "text": "Where can we find the lecture slides?", "resolved": true,
+    "daysAgo": 9, "time": "10:00" },
+  { "_id": "FU11", "post": "P10", "parent": "FU10", "author": "456",
+    "text": "They are under Modules, one folder per week.", "resolved": false,
+    "daysAgo": 9, "time": "11:00" },
+
+  { "_id": "FU12", "post": "P13", "parent": null, "author": "234",
+    "text": "Is there a page limit for the report?", "resolved": false,
+    "daysAgo": 0, "time": "12:30" },
+  { "_id": "FU13", "post": "P13", "parent": "FU12", "author": "789",
+    "text": "Keep it under 8 pages, not counting appendices.", "resolved": false,
+    "daysAgo": 0, "time": "13:20" },
+  { "_id": "FU14", "post": "P13", "parent": "FU13", "author": "234",
+    "text": "Do the plots count toward the limit?", "resolved": false,
+    "daysAgo": 0, "time": "14:00" },
+
+  { "_id": "FU15", "post": "P15", "parent": null, "author": "567",
+    "text": "Which data file are you using, the raw one or the corrected one?", "resolved": false,
+    "daysAgo": 9, "time": "15:00" }
+]

@@ -13,6 +13,7 @@ import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
 import pazzaDb from "./Pazza/Database";
 import FolderRoutes from "./Pazza/Folders/routes";
 import PazzaUserRoutes from "./Pazza/Users/routes";
+import PostRoutes from "./Pazza/Posts/routes";
 const app = express();
 app.use(cors({
   credentials: true,
@@ -43,6 +44,7 @@ EnrollmentRoutes(app, db);
 Object.assign(db, pazzaDb);
 FolderRoutes(app, db);
 PazzaUserRoutes(app, db);
+PostRoutes(app, db);
 // P2 adds PostRoutes(app, db); P3 adds AnswerRoutes(app, db) and FollowupRoutes(app, db).
 Lab5(app);
 Hello(app);

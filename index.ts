@@ -14,6 +14,8 @@ import pazzaDb from "./Pazza/Database";
 import FolderRoutes from "./Pazza/Folders/routes";
 import PazzaUserRoutes from "./Pazza/Users/routes";
 import PostRoutes from "./Pazza/Posts/routes";
+import AnswerRoutes from "./Pazza/Answers/routes";
+import FollowupRoutes from "./Pazza/Followups/routes";
 const app = express();
 app.use(cors({
   credentials: true,
@@ -45,7 +47,8 @@ Object.assign(db, pazzaDb);
 FolderRoutes(app, db);
 PazzaUserRoutes(app, db);
 PostRoutes(app, db);
-// P2 adds PostRoutes(app, db); P3 adds AnswerRoutes(app, db) and FollowupRoutes(app, db).
+AnswerRoutes(app, db);
+FollowupRoutes(app, db);
 Lab5(app);
 Hello(app);
 app.listen(process.env.PORT || 4000);

@@ -24,15 +24,14 @@ export default function UsersDao() {
     model.updateOne({ _id: userId }, { $set: user });
   const deleteUser = (userId) => model.findByIdAndDelete(userId);
   const createUser = (user) => {
-    const newUser = { ...user, _id: uuidv4() };
+    // strip any leftover _id (an empty string or a copied id would collide
+    // with an existing document), then assign a fresh uuid
+    const { _id, ...rest } = user;
+    const newUser = { ...rest, _id: uuidv4() };
     return model.create(newUser);
   };
-  // People table (5.4.9): users whose ids appear in the course's enrollments.
-  // Enrollments are still the in-memory array until they move to MongoDB.
-  const findUsersForCourse = (userIds) => model.find({ _id: { $in: userIds } });
   return {
     createUser, findAllUsers, findUsersByRole, findUsersByPartialName, findUserById,
     findUserByUsername, findUserByCredentials, updateUser, deleteUser,
-    findUsersForCourse,
   };
 }

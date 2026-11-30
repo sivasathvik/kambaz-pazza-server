@@ -3,7 +3,7 @@ import EnrollmentsDao from "../Enrollments/dao";
 export default function UserRoutes(app, db) {
   // users live in MongoDB now; enrollments are still the in-memory db
   const dao = UsersDao();
-  const enrollmentsDao = EnrollmentsDao(db);
+  const enrollmentsDao = EnrollmentsDao();
   // ---- auth callbacks ----
   const signup = async (req, res) => {
     const user = await dao.findUserByUsername(req.body.username);
@@ -70,6 +70,11 @@ export default function UserRoutes(app, db) {
     const users = await dao.findAllUsers();
     res.json(users);
   };
+  // ---- 6.2.6.7 create a user ----
+  const createUser = async (req, res) => {
+    const user = await dao.createUser(req.body);
+    res.json(user);
+  };
   // ---- 6.2.6.4 one user by primary key ----
   const findUserById = async (req, res) => {
     const user = await dao.findUserById(req.params.userId);
@@ -83,10 +88,7 @@ export default function UserRoutes(app, db) {
   };
   const findUsersForCourse = async (req, res) => {
     const { courseId } = req.params;
-    const userIds = db.enrollments
-      .filter((e) => e.course === courseId)
-      .map((e) => e.user);
-    res.json(await dao.findUsersForCourse(userIds));
+    res.json(await enrollmentsDao.findUsersForCourse(courseId));
   };
   const createUserForCourse = async (req, res) => {
     if (!isFaculty(req)) {
@@ -101,20 +103,17 @@ export default function UserRoutes(app, db) {
       username: person.username || `user_${Date.now()}`,
       password: person.password || "password",
     });
-    enrollmentsDao.enrollUserInCourse(newUser._id, req.params.courseId);
+    await enrollmentsDao.enrollUserInCourse(newUser._id, req.params.courseId);
     res.json(newUser);
   };
   const deleteUser = async (req, res) => {
-    if (!isFaculty(req)) {
-      res.status(403).json({ message: "Only faculty can delete people" });
-      return;
-    }
     const status = await dao.deleteUser(req.params.userId);
     res.json(status);
   };
 
   // ---- routes ----
   app.get("/api/users", findAllUsers);
+  app.post("/api/users", createUser);
   app.post("/api/users/signup", signup);
   app.post("/api/users/signin", signin);
   app.post("/api/users/signout", signout);

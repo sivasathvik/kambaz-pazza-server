@@ -1,6 +1,6 @@
 import EnrollmentsDao from "./dao";
 export default function EnrollmentRoutes(app, db) {
-  const dao = EnrollmentsDao(db);
+  const dao = EnrollmentsDao();
   // "current" in the path means the signed-in user from the session
   const resolveUserId = (req, res) => {
     let { userId } = req.params;

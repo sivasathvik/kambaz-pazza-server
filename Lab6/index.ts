@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import TodoRoutes from "./Todos/routes";
 // Mongoose readyState codes
 const STATES = ["disconnected", "connected", "connecting", "disconnecting"];
 export default function Lab6(app) {
@@ -14,4 +15,5 @@ export default function Lab6(app) {
     });
   };
   app.get("/lab6/connection", getConnectionStatus);
+  TodoRoutes(app);
 }

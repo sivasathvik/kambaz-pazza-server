@@ -50,7 +50,42 @@ export default function CourseRoutes(app, db) {
     const status = await dao.updateCourse(courseId, courseUpdates);
     res.send(status);
   };
+  // ---- 6.4.3.4 enroll / unenroll ----
+  const enrollUserInCourse = async (req, res) => {
+    let { uid, cid } = req.params;
+    if (uid === "current") {
+      // signed out: answer 401 instead of crashing on currentUser._id
+      if (!req.session["currentUser"]) {
+        res.sendStatus(401);
+        return;
+      }
+      uid = req.session["currentUser"]._id;
+    }
+    const status = await enrollmentsDao.enrollUserInCourse(uid, cid);
+    res.send(status);
+  };
+  const unenrollUserFromCourse = async (req, res) => {
+    let { uid, cid } = req.params;
+    if (uid === "current") {
+      if (!req.session["currentUser"]) {
+        res.sendStatus(401);
+        return;
+      }
+      uid = req.session["currentUser"]._id;
+    }
+    const status = await enrollmentsDao.unenrollUserFromCourse(uid, cid);
+    res.send(status);
+  };
+  // ---- 6.4.3.5 users enrolled in a course ----
+  const findUsersForCourse = async (req, res) => {
+    const { cid } = req.params;
+    const users = await enrollmentsDao.findUsersForCourse(cid);
+    res.json(users);
+  };
   // ---- routes ----
+  app.get("/api/courses/:cid/users", findUsersForCourse);
+  app.post("/api/users/:uid/courses/:cid", enrollUserInCourse);
+  app.delete("/api/users/:uid/courses/:cid", unenrollUserFromCourse);
   app.get("/api/courses", findAllCourses);
   app.post("/api/courses", createCourse);
   app.get("/api/courses/:courseId", findCourseById);

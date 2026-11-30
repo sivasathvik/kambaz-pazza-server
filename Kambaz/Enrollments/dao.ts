@@ -18,21 +18,19 @@ export default function EnrollmentsDao() {
   function findAllEnrollments() {
     return model.find();
   }
-  // _id is userId-courseId so the pair is unique; an existing pair is
-  // returned instead of inserting a duplicate
   async function enrollUserInCourse(userId, courseId) {
+    // the imported enrollments use ids like "1", so the userId-courseId id
+    // alone cannot stop a second copy of the same pair; reuse an existing one
     const existing = await model.findOne({ user: userId, course: courseId });
     if (existing) return existing;
     return model.create({
-      _id: `${userId}-${courseId}`,
       user: userId,
       course: courseId,
-      enrollmentDate: new Date(),
-      status: "ENROLLED",
+      _id: `${userId}-${courseId}`,
     });
   }
-  function unenrollUserFromCourse(userId, courseId) {
-    return model.deleteOne({ user: userId, course: courseId });
+  function unenrollUserFromCourse(user, course) {
+    return model.deleteOne({ user, course });
   }
   // 6.4.3.3 remove every enrollment for a course
   function unenrollAllUsersFromCourse(courseId) {

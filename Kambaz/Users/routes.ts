@@ -86,10 +86,6 @@ export default function UserRoutes(app, db) {
     const role = req.session["currentUser"]?.role;
     return role === "FACULTY" || role === "ADMIN";
   };
-  const findUsersForCourse = async (req, res) => {
-    const { courseId } = req.params;
-    res.json(await enrollmentsDao.findUsersForCourse(courseId));
-  };
   const createUserForCourse = async (req, res) => {
     if (!isFaculty(req)) {
       res.status(403).json({ message: "Only faculty can add people" });
@@ -122,6 +118,5 @@ export default function UserRoutes(app, db) {
   app.get("/api/users/:userId", findUserById);
   app.put("/api/users/:userId", updateUser);
   app.delete("/api/users/:userId", deleteUser);
-  app.get("/api/courses/:courseId/users", findUsersForCourse);
   app.post("/api/courses/:courseId/users", createUserForCourse);
 }

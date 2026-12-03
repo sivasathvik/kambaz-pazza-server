@@ -24,10 +24,10 @@ export default function AnswerRoutes(app, db) {
     isInstructor(user) || (answer.authorRole === "STUDENT" && answer.author === user._id);
 
   // Signed-in user + a post they're allowed to see, or the error is already sent.
-  const visiblePost = (req, res) => {
+  const visiblePost = async (req, res) => {
     const currentUser = requireSignIn(req, res);
     if (!currentUser) return null;
-    const post = postsDao.findPostById(req.params.postId);
+    const post = await postsDao.findPostById(req.params.postId);
     if (!post) {
       res.sendStatus(404);
       return null;
@@ -39,14 +39,14 @@ export default function AnswerRoutes(app, db) {
     return { currentUser, post };
   };
 
-  const findAnswersForPost = (req, res) => {
-    const found = visiblePost(req, res);
+  const findAnswersForPost = async (req, res) => {
+    const found = await visiblePost(req, res);
     if (!found) return;
-    res.json(dao.findAnswersForPost(found.post._id));
+    res.json(await dao.findAnswersForPost(found.post._id));
   };
 
-  const createAnswer = (req, res) => {
-    const found = visiblePost(req, res);
+  const createAnswer = async (req, res) => {
+    const found = await visiblePost(req, res);
     if (!found) return;
     const { currentUser, post } = found;
     if (post.type !== "QUESTION") {
@@ -55,7 +55,7 @@ export default function AnswerRoutes(app, db) {
     const text = req.body?.text;
     if (isEmptyHtml(text)) return res.status(400).json({ message: "The answer can't be empty" });
     res.json(
-      dao.createAnswer({
+      await dao.createAnswer({
         post: post._id,
         // The session user is always the author, and their role decides the section.
         author: currentUser._id,
@@ -65,18 +65,18 @@ export default function AnswerRoutes(app, db) {
     );
   };
 
-  const findAnswersForCourse = (req, res) => {
+  const findAnswersForCourse = async (req, res) => {
     const currentUser = requireSignIn(req, res);
     if (!currentUser) return;
-    const postIds = postsDao.findPostsForCourse(req.params.cid, currentUser).map((p) => p._id);
-    res.json(dao.findAnswersForPosts(postIds));
+    const postIds = (await postsDao.findPostsForCourse(req.params.cid, currentUser)).map((p) => p._id);
+    res.json(await dao.findAnswersForPosts(postIds));
   };
 
   // Signed-in user + an answer they may change, or the error is already sent.
-  const modifiableAnswer = (req, res) => {
+  const modifiableAnswer = async (req, res) => {
     const currentUser = requireSignIn(req, res);
     if (!currentUser) return null;
-    const answer = dao.findAnswerById(req.params.answerId);
+    const answer = await dao.findAnswerById(req.params.answerId);
     if (!answer) {
       res.sendStatus(404);
       return null;
@@ -88,18 +88,18 @@ export default function AnswerRoutes(app, db) {
     return answer;
   };
 
-  const updateAnswer = (req, res) => {
-    const answer = modifiableAnswer(req, res);
+  const updateAnswer = async (req, res) => {
+    const answer = await modifiableAnswer(req, res);
     if (!answer) return;
     const text = req.body?.text;
     if (isEmptyHtml(text)) return res.status(400).json({ message: "The answer can't be empty" });
-    res.json(dao.updateAnswer(answer._id, text));
+    res.json(await dao.updateAnswer(answer._id, text));
   };
 
-  const deleteAnswer = (req, res) => {
-    const answer = modifiableAnswer(req, res);
+  const deleteAnswer = async (req, res) => {
+    const answer = await modifiableAnswer(req, res);
     if (!answer) return;
-    dao.deleteAnswer(answer._id);
+    await dao.deleteAnswer(answer._id);
     res.sendStatus(200);
   };
 

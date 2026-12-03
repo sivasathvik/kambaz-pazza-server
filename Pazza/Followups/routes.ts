@@ -15,10 +15,10 @@ export default function FollowupRoutes(app, db) {
 
   const canModify = (user, followup) => isInstructor(user) || followup.author === user._id;
 
-  const visiblePost = (req, res) => {
+  const visiblePost = async (req, res) => {
     const currentUser = requireSignIn(req, res);
     if (!currentUser) return null;
-    const post = postsDao.findPostById(req.params.postId);
+    const post = await postsDao.findPostById(req.params.postId);
     if (!post) {
       res.sendStatus(404);
       return null;
@@ -30,27 +30,27 @@ export default function FollowupRoutes(app, db) {
     return { currentUser, post };
   };
 
-  const findFollowupsForPost = (req, res) => {
-    const found = visiblePost(req, res);
+  const findFollowupsForPost = async (req, res) => {
+    const found = await visiblePost(req, res);
     if (!found) return;
-    res.json(dao.findFollowupsForPost(found.post._id));
+    res.json(await dao.findFollowupsForPost(found.post._id));
   };
 
-  const createFollowup = (req, res) => {
-    const found = visiblePost(req, res);
+  const createFollowup = async (req, res) => {
+    const found = await visiblePost(req, res);
     if (!found) return;
     const { currentUser, post } = found;
     const text = (req.body?.text ?? "").trim();
     if (!text) return res.status(400).json({ message: "Text is required" });
     const parent = req.body?.parent ?? null;
     if (parent) {
-      const parentFollowup = dao.findFollowupById(parent);
+      const parentFollowup = await dao.findFollowupById(parent);
       if (!parentFollowup || parentFollowup.post !== post._id) {
         return res.status(400).json({ message: "The reply's parent is not on this post" });
       }
     }
     res.json(
-      dao.createFollowup({
+      await dao.createFollowup({
         post: post._id,
         parent,
         author: currentUser._id, // the session user, whatever the body claims
@@ -60,10 +60,10 @@ export default function FollowupRoutes(app, db) {
     );
   };
 
-  const modifiableFollowup = (req, res) => {
+  const modifiableFollowup = async (req, res) => {
     const currentUser = requireSignIn(req, res);
     if (!currentUser) return null;
-    const followup = dao.findFollowupById(req.params.followupId);
+    const followup = await dao.findFollowupById(req.params.followupId);
     if (!followup) {
       res.sendStatus(404);
       return null;
@@ -75,8 +75,8 @@ export default function FollowupRoutes(app, db) {
     return followup;
   };
 
-  const updateFollowup = (req, res) => {
-    const followup = modifiableFollowup(req, res);
+  const updateFollowup = async (req, res) => {
+    const followup = await modifiableFollowup(req, res);
     if (!followup) return;
     const changes: { text?: string; resolved?: boolean } = {};
     if (req.body?.text !== undefined) {
@@ -85,13 +85,13 @@ export default function FollowupRoutes(app, db) {
       changes.text = text;
     }
     if (req.body?.resolved !== undefined) changes.resolved = !!req.body.resolved;
-    res.json(dao.updateFollowup(followup._id, changes));
+    res.json(await dao.updateFollowup(followup._id, changes));
   };
 
-  const deleteFollowup = (req, res) => {
-    const followup = modifiableFollowup(req, res);
+  const deleteFollowup = async (req, res) => {
+    const followup = await modifiableFollowup(req, res);
     if (!followup) return;
-    dao.deleteFollowup(followup._id);
+    await dao.deleteFollowup(followup._id);
     res.sendStatus(200);
   };
 

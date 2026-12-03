@@ -1,61 +1,82 @@
 // ===== OWNER: P1 =====
-// Folders DAO. DAO rule (plan Section 11): always write changes back onto db
-// (db.folders = ..., db.posts = ...), never into a local copy of the array.
+// Folders DAO on MongoDB (Phase 4). Every function returns a Promise; routes await them.
+import mongoose from "mongoose";
 import { v4 as uuidv4 } from "uuid";
+import model from "./model";
 
 export const DEFAULT_FOLDERS = [
   "hw1", "hw2", "hw3", "hw4", "hw5", "hw6",
   "project", "exam", "logistics", "other", "office_hours",
 ];
 
+// Case-insensitive exact match, with regex characters escaped.
+const sameName = (name: string) =>
+  new RegExp(`^${String(name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+
 export default function FoldersDao(db) {
-  // The first time a course's folders are requested, give it the 11 default folders,
-  // so courses created later in Kambaz also get them.
-  const findFoldersForCourse = (courseId) => {
-    if (!db.folders.some((f) => f.course === courseId)) {
-      db.folders = [
-        ...db.folders,
-        ...DEFAULT_FOLDERS.map((name) => ({ _id: uuidv4(), course: courseId, name })),
-      ];
+  // The first time a course's folders are requested, give it the 11 default
+  // folders, so courses created later in Kambaz also get them.
+  const findFoldersForCourse = async (courseId) => {
+    if ((await model.countDocuments({ course: courseId })) === 0) {
+      await model.insertMany(
+        DEFAULT_FOLDERS.map((name) => ({ _id: uuidv4(), course: courseId, name })),
+      );
     }
-    return db.folders.filter((f) => f.course === courseId);
+    // Insertion order, so the defaults stay hw1 ... office_hours with new folders last.
+    return model.find({ course: courseId }).sort({ $natural: 1 }).lean();
   };
 
-  const findFolderById = (folderId) => db.folders.find((f) => f._id === folderId);
+  const findFolderById = (folderId) => model.findById(folderId).lean();
 
-  // Empty names and duplicates (case-insensitive, same course) are not allowed.
-  const nameTaken = (courseId, name, exceptId?) =>
-    db.folders.some(
-      (f) => f.course === courseId && f._id !== exceptId && f.name.toLowerCase() === name.toLowerCase(),
-    );
+  const nameTaken = async (courseId, name, exceptId?) =>
+    (await model.exists({
+      course: courseId,
+      name: sameName(name),
+      ...(exceptId ? { _id: { $ne: exceptId } } : {}),
+    })) !== null;
 
-  const createFolder = (courseId, name) => {
-    const folder = { _id: uuidv4(), course: courseId, name };
-    db.folders = [...db.folders, folder];
-    return folder;
-  };
+  const createFolder = async (courseId, name) =>
+    (await model.create({ _id: uuidv4(), course: courseId, name })).toObject();
 
-  const updateFolder = (folderId, name) => {
-    db.folders = db.folders.map((f) => (f._id === folderId ? { ...f, name } : f));
+  const updateFolder = async (folderId, name) => {
+    await model.updateOne({ _id: folderId }, { $set: { name } });
     return findFolderById(folderId);
   };
 
   // Removes the folder and strips its id from posts.
   // A post left with no folders goes into that course's "other" folder.
-  const deleteFolder = (folderId) => {
-    const folder = findFolderById(folderId);
+  const deleteFolder = async (folderId) => {
+    const folder = await findFolderById(folderId);
     if (!folder) return;
-    db.folders = db.folders.filter((f) => f._id !== folderId);
-    db.posts = db.posts.map((p) => {
-      if (!p.folders.includes(folderId)) return p;
-      let remaining = p.folders.filter((id) => id !== folderId);
-      if (remaining.length === 0) {
-        let other = db.folders.find((f) => f.course === p.course && f.name === "other");
-        if (!other) other = createFolder(p.course, "other");
-        remaining = [other._id];
-      }
-      return { ...p, folders: remaining };
-    });
+    await model.deleteOne({ _id: folderId });
+    let other = await model.findOne({ course: folder.course, name: "other" }).lean();
+    const otherId = async () => {
+      if (!other) other = await createFolder(folder.course, "other");
+      return other._id;
+    };
+
+    // MongoDB posts collection (where posts live once P2's PostModel is in).
+    const posts = mongoose.connection.collection("posts");
+    await posts.updateMany({ folders: folderId }, { $pull: { folders: folderId } } as never);
+    if ((await posts.countDocuments({ course: folder.course, folders: { $size: 0 } })) > 0) {
+      await posts.updateMany(
+        { course: folder.course, folders: { $size: 0 } },
+        { $set: { folders: [await otherId()] } },
+      );
+    }
+
+    // TEMP until P2's Phase 4: posts are still served from memory (db.posts),
+    // so fix them there too. P2 deletes this block when the Posts DAO uses PostModel.
+    if (Array.isArray(db.posts)) {
+      const fallback = db.posts.some((p) => p.folders.length === 1 && p.folders[0] === folderId)
+        ? await otherId()
+        : null;
+      db.posts = db.posts.map((p) => {
+        if (!p.folders.includes(folderId)) return p;
+        const remaining = p.folders.filter((id) => id !== folderId);
+        return { ...p, folders: remaining.length ? remaining : [fallback] };
+      });
+    }
   };
 
   return { findFoldersForCourse, findFolderById, nameTaken, createFolder, updateFolder, deleteFolder };

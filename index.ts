@@ -1,9 +1,11 @@
 import "dotenv/config";
 import express from "express";
+import mongoose from "mongoose";
 import cors from "cors";
 import session from "express-session";
 import Hello from "./Hello";
 import Lab5 from "./Lab5/index";
+import Lab6 from "./Lab6/index";
 import db from "./Kambaz/Database";
 import UserRoutes from "./Kambaz/Users/routes";
 import CourseRoutes from "./Kambaz/Courses/routes";
@@ -16,6 +18,14 @@ import PazzaUserRoutes from "./Pazza/Users/routes";
 import PostRoutes from "./Pazza/Posts/routes";
 import AnswerRoutes from "./Pazza/Answers/routes";
 import FollowupRoutes from "./Pazza/Followups/routes";
+import seedDatabase from "./Pazza/Database/seed";
+// Pazza uses its own database (plan Section 12), so project data never mixes with A6's "kambaz".
+const CONNECTION_STRING =
+  process.env.DATABASE_CONNECTION_STRING ||
+  "mongodb://127.0.0.1:27017/kambaz-pazza";
+await mongoose.connect(CONNECTION_STRING);
+// Fill any EMPTY collection with the Kambaz + Pazza seed data (plan Section 12 steps 3 and 5).
+await seedDatabase();
 const app = express();
 app.use(cors({
   credentials: true,
@@ -40,9 +50,10 @@ CourseRoutes(app, db);
 ModuleRoutes(app, db);
 AssignmentRoutes(app, db);
 EnrollmentRoutes(app, db);
-// ---- Pazza (plan Section 11 step 7) ----
-// Add the Pazza arrays onto the SAME db object (not a copy), so Pazza always
-// sees the users, courses and enrollments that the Kambaz DAOs update.
+// ---- Pazza (plan Sections 11 and 12) ----
+// Folders, courses and users come from MongoDB. Posts, answers and follow-ups are
+// still served from these in-memory arrays until P2 and P3 add their Mongoose
+// models (Phase 4); the same data is already seeded into MongoDB for them.
 Object.assign(db, pazzaDb);
 FolderRoutes(app, db);
 PazzaUserRoutes(app, db);
@@ -50,5 +61,6 @@ PostRoutes(app, db);
 AnswerRoutes(app, db);
 FollowupRoutes(app, db);
 Lab5(app);
+Lab6(app);
 Hello(app);
 app.listen(process.env.PORT || 4000);

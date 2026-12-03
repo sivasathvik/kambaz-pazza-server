@@ -1,33 +1,32 @@
 // ===== OWNER: P1 =====
 // Small read-only routes Pazza needs for the nav bar and author names
-// (plan Section 11 step 5). They read the shared Kambaz arrays on db,
-// so signups, enrollments and course edits made in Kambaz show up here.
+// (plan Section 11 step 5). Phase 4: they read A6's MongoDB models, so
+// signups, enrollments and course edits made in Kambaz show up here.
 //   GET /api/pazza/courses/:cid          findCourse
 //   GET /api/pazza/users/:userId         findUserById
 //   GET /api/courses/:cid/pazza/users    findUsersForCourse
-const publicUser = (user) => {
-  if (!user) return user;
-  const { password, ...rest } = user;
-  return rest;
-};
+// A6's user schema has password with select: false, so it is never returned.
+import CourseModel from "../../Kambaz/Courses/model";
+import UserModel from "../../Kambaz/Users/model";
+import EnrollmentsDao from "../../Kambaz/Enrollments/dao";
 
 export default function PazzaUserRoutes(app, db) {
-  const findCourse = (req, res) => {
-    const course = db.courses.find((c) => c._id === req.params.cid);
+  const enrollmentsDao = EnrollmentsDao();
+
+  const findCourse = async (req, res) => {
+    const course = await CourseModel.findById(req.params.cid).lean();
     if (!course) return res.sendStatus(404);
     res.json(course);
   };
 
-  const findUserById = (req, res) => {
-    const user = db.users.find((u) => u._id === req.params.userId);
+  const findUserById = async (req, res) => {
+    const user = await UserModel.findById(req.params.userId).lean();
     if (!user) return res.sendStatus(404);
-    res.json(publicUser(user));
+    res.json(user);
   };
 
-  const findUsersForCourse = (req, res) => {
-    const { cid } = req.params;
-    const ids = db.enrollments.filter((e) => e.course === cid).map((e) => e.user);
-    res.json(db.users.filter((u) => ids.includes(u._id)).map(publicUser));
+  const findUsersForCourse = async (req, res) => {
+    res.json(await enrollmentsDao.findUsersForCourse(req.params.cid));
   };
 
   app.get("/api/pazza/courses/:cid", findCourse);

@@ -1,36 +1,37 @@
+import model from "./model";
 import { v4 as uuidv4 } from "uuid";
-// Pazza change: write changes back onto db.users (not a local copy), so other
-// DAOs and the Pazza routes see signups, profile edits and deletes (plan Section 11, DAO rule).
-export default function UsersDao(db) {
-  const createUser = (user) => {
-    const newUser = { ...user, _id: uuidv4() };
-    db.users = [...db.users, newUser];
-    return newUser;
+export default function UsersDao() {
+  const findAllUsers = () => model.find();
+  const findUsersByRole = (role) => model.find({ role });
+  const findUsersByPartialName = (partialName) => {
+    // escape regex characters so typing "(" or "+" in the search box
+    // searches for that character instead of throwing an invalid-regex error
+    const escaped = String(partialName).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "i");
+    return model.find({
+      $or: [
+        { firstName: { $regex: regex } },
+        { lastName: { $regex: regex } },
+      ],
+    });
   };
-  const findAllUsers = () => db.users;
+  const findUserById = (userId) => model.findById(userId);
   const findUserByUsername = (username) =>
-    db.users.find((user) => user.username === username);
+    model.findOne({ username: username });
   const findUserByCredentials = (username, password) =>
-    db.users.find((user) => user.username === username && user.password === password);
-  const findUserById = (userId) =>
-    db.users.find((user) => user._id === userId);
+    model.findOne({ username, password });
   const updateUser = (userId, user) =>
-    (db.users = db.users.map((u) => (u._id === userId ? user : u)));
-  const deleteUser = (userId) =>
-    (db.users = db.users.filter((u) => u._id !== userId));
-  // People table: users with an enrollment in the course
-  const findUsersForCourse = (courseId) =>
-    db.users.filter((user) =>
-      db.enrollments.some((e) => e.user === user._id && e.course === courseId),
-    );
+    model.updateOne({ _id: userId }, { $set: user });
+  const deleteUser = (userId) => model.findByIdAndDelete(userId);
+  const createUser = (user) => {
+    // strip any leftover _id (an empty string or a copied id would collide
+    // with an existing document), then assign a fresh uuid
+    const { _id, ...rest } = user;
+    const newUser = { ...rest, _id: uuidv4() };
+    return model.create(newUser);
+  };
   return {
-    createUser,
-    findAllUsers,
-    findUserByUsername,
-    findUserByCredentials,
-    findUserById,
-    updateUser,
-    deleteUser,
-    findUsersForCourse,
+    createUser, findAllUsers, findUsersByRole, findUsersByPartialName, findUserById,
+    findUserByUsername, findUserByCredentials, updateUser, deleteUser,
   };
 }

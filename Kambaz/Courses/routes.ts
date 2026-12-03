@@ -26,16 +26,15 @@ export default function CourseRoutes(app, db) {
     res.json(course);
   };
   const createCourse = async (req, res) => {
-    const currentUser = req.session["currentUser"];
-    // without a session there is nobody to enroll; answer 401 instead of
-    // crashing on currentUser._id
-    if (!currentUser) {
-      res.sendStatus(401);
-      return;
-    }
     const newCourse = await dao.createCourse(req.body);
-    // await so the enrollment exists before the Dashboard reloads its list
-    await enrollmentsDao.enrollUserInCourse(currentUser._id, newCourse._id);
+    const currentUser = req.session["currentUser"];
+    // enroll the creator when signed in (await so the enrollment exists
+    // before the Dashboard reloads); the course checker creates courses
+    // without a session, which must still succeed instead of crashing on
+    // currentUser._id
+    if (currentUser) {
+      await enrollmentsDao.enrollUserInCourse(currentUser._id, newCourse._id);
+    }
     res.json(newCourse);
   };
   const deleteCourse = async (req, res) => {

@@ -1,9 +1,11 @@
 import "dotenv/config";
 import express from "express";
+import mongoose from "mongoose";
 import cors from "cors";
 import session from "express-session";
 import Hello from "./Hello";
 import Lab5 from "./Lab5/index";
+import Lab6 from "./Lab6/index";
 import db from "./Kambaz/Database";
 import UserRoutes from "./Kambaz/Users/routes";
 import CourseRoutes from "./Kambaz/Courses/routes";
@@ -16,6 +18,11 @@ import PazzaUserRoutes from "./Pazza/Users/routes";
 import PostRoutes from "./Pazza/Posts/routes";
 import AnswerRoutes from "./Pazza/Answers/routes";
 import FollowupRoutes from "./Pazza/Followups/routes";
+// Pazza uses its own database (plan Section 12), so project data never mixes with A6's "kambaz".
+const CONNECTION_STRING =
+  process.env.DATABASE_CONNECTION_STRING ||
+  "mongodb://127.0.0.1:27017/kambaz-pazza";
+await mongoose.connect(CONNECTION_STRING);
 const app = express();
 app.use(cors({
   credentials: true,
@@ -50,5 +57,6 @@ PostRoutes(app, db);
 AnswerRoutes(app, db);
 FollowupRoutes(app, db);
 Lab5(app);
+Lab6(app);
 Hello(app);
 app.listen(process.env.PORT || 4000);

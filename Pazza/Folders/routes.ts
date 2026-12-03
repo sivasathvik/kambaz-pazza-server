@@ -1,5 +1,5 @@
 // ===== OWNER: P1 =====
-// Folder routes (plan Section 11 routes table).
+// Folder routes (plan Section 11 routes table). Phase 4: async, data in MongoDB.
 //   GET    /api/courses/:cid/pazza/folders    findFoldersForCourse
 //   POST   /api/courses/:cid/pazza/folders    createFolder     (instructors)
 //   PUT    /api/pazza/folders/:folderId       updateFolder     (instructors)
@@ -10,36 +10,36 @@ import requireInstructor from "../requireInstructor";
 export default function FolderRoutes(app, db) {
   const dao = FoldersDao(db);
 
-  const findFoldersForCourse = (req, res) => {
-    res.json(dao.findFoldersForCourse(req.params.cid));
+  const findFoldersForCourse = async (req, res) => {
+    res.json(await dao.findFoldersForCourse(req.params.cid));
   };
 
-  const createFolder = (req, res) => {
+  const createFolder = async (req, res) => {
     if (!requireInstructor(req, res)) return;
     const { cid } = req.params;
     const name = (req.body?.name ?? "").trim();
     if (!name) return res.status(400).json({ message: "Folder name is required" });
-    dao.findFoldersForCourse(cid); // make sure the defaults exist first
-    if (dao.nameTaken(cid, name)) return res.status(400).json({ message: `A folder named "${name}" already exists` });
-    res.json(dao.createFolder(cid, name));
+    await dao.findFoldersForCourse(cid); // make sure the defaults exist first
+    if (await dao.nameTaken(cid, name)) return res.status(400).json({ message: `A folder named "${name}" already exists` });
+    res.json(await dao.createFolder(cid, name));
   };
 
-  const updateFolder = (req, res) => {
+  const updateFolder = async (req, res) => {
     if (!requireInstructor(req, res)) return;
-    const folder = dao.findFolderById(req.params.folderId);
+    const folder = await dao.findFolderById(req.params.folderId);
     if (!folder) return res.sendStatus(404);
     const name = (req.body?.name ?? "").trim();
     if (!name) return res.status(400).json({ message: "Folder name is required" });
-    if (dao.nameTaken(folder.course, name, folder._id)) {
+    if (await dao.nameTaken(folder.course, name, folder._id)) {
       return res.status(400).json({ message: `A folder named "${name}" already exists` });
     }
-    res.json(dao.updateFolder(folder._id, name));
+    res.json(await dao.updateFolder(folder._id, name));
   };
 
-  const deleteFolder = (req, res) => {
+  const deleteFolder = async (req, res) => {
     if (!requireInstructor(req, res)) return;
-    if (!dao.findFolderById(req.params.folderId)) return res.sendStatus(404);
-    dao.deleteFolder(req.params.folderId);
+    if (!(await dao.findFolderById(req.params.folderId))) return res.sendStatus(404);
+    await dao.deleteFolder(req.params.folderId);
     res.sendStatus(200);
   };
 

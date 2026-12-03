@@ -15,13 +15,13 @@ export default function PostRoutes(app, db) {
   const canEdit = (user, post) =>
     isInstructor(user) || post.author === user._id;
 
-  const findPostsForCourse = (req, res) => {
+  const findPostsForCourse = async (req, res) => {
     const currentUser = requireSignIn(req, res);
     if (!currentUser) return;
-    res.json(dao.findPostsForCourse(req.params.cid, currentUser));
+    res.json(await dao.findPostsForCourse(req.params.cid, currentUser));
   };
 
-  const createPost = (req, res) => {
+  const createPost = async (req, res) => {
     const currentUser = requireSignIn(req, res);
     if (!currentUser) return;
 
@@ -35,7 +35,7 @@ export default function PostRoutes(app, db) {
     }
 
     const visibility = req.body?.visibility === "SELECTED" ? "SELECTED" : "ALL";
-    const post = dao.createPost({
+    const post = await dao.createPost({
       course: req.params.cid,
       type: req.body?.type === "NOTE" ? "NOTE" : "QUESTION",
       summary,
@@ -49,39 +49,39 @@ export default function PostRoutes(app, db) {
     res.json(post);
   };
 
-  const updatePost = (req, res) => {
+  const updatePost = async (req, res) => {
     const currentUser = requireSignIn(req, res);
     if (!currentUser) return;
-    const post = dao.findPostById(req.params.postId);
+    const post = await dao.findPostById(req.params.postId);
     if (!post) return res.sendStatus(404);
     if (!canEdit(currentUser, post)) {
       return res.status(403).json({ message: "You cannot edit this post" });
     }
-    res.json(dao.updatePost(post._id, req.body));
+    res.json(await dao.updatePost(post._id, req.body));
   };
 
-  const deletePost = (req, res) => {
+  const deletePost = async (req, res) => {
     const currentUser = requireSignIn(req, res);
     if (!currentUser) return;
-    const post = dao.findPostById(req.params.postId);
+    const post = await dao.findPostById(req.params.postId);
     if (!post) return res.sendStatus(404);
     if (!canEdit(currentUser, post)) {
       return res.status(403).json({ message: "You cannot delete this post" });
     }
-    dao.deletePost(post._id);
+    await dao.deletePost(post._id);
     res.sendStatus(200);
   };
 
-  const incrementViews = (req, res) => {
+  const incrementViews = async (req, res) => {
     const currentUser = requireSignIn(req, res);
     if (!currentUser) return;
-    const post = dao.findPostById(req.params.postId);
+    const post = await dao.findPostById(req.params.postId);
     if (!post) return res.sendStatus(404);
     // Only count a view the viewer is allowed to see.
     if (!dao.canSee(post, currentUser)) {
       return res.status(403).json({ message: "You cannot view this post" });
     }
-    res.json(dao.incrementViews(post._id, currentUser._id));
+    res.json(await dao.incrementViews(post._id, currentUser._id));
   };
 
   app.get("/api/courses/:cid/pazza/posts", findPostsForCourse);

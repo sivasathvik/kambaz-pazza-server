@@ -12,7 +12,6 @@ import CourseRoutes from "./Kambaz/Courses/routes";
 import ModuleRoutes from "./Kambaz/Modules/routes";
 import AssignmentRoutes from "./Kambaz/Assignments/routes";
 import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
-import pazzaDb from "./Pazza/Database";
 import FolderRoutes from "./Pazza/Folders/routes";
 import PazzaUserRoutes from "./Pazza/Users/routes";
 import PostRoutes from "./Pazza/Posts/routes";
@@ -50,11 +49,7 @@ CourseRoutes(app, db);
 ModuleRoutes(app, db);
 AssignmentRoutes(app, db);
 EnrollmentRoutes(app, db);
-// ---- Pazza (plan Sections 11 and 12) ----
-// Folders, courses and users come from MongoDB. Posts, answers and follow-ups are
-// still served from these in-memory arrays until P2 and P3 add their Mongoose
-// models (Phase 4); the same data is already seeded into MongoDB for them.
-Object.assign(db, pazzaDb);
+// ---- Pazza (plan Sections 11 and 12): every collection lives in MongoDB ----
 FolderRoutes(app, db);
 PazzaUserRoutes(app, db);
 PostRoutes(app, db);

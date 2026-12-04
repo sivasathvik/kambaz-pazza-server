@@ -1,37 +1,29 @@
 // ===== OWNER: P3 =====
-// Answers DAO. DAO rule (plan Section 11): always write changes back onto db
-// (db.answers = ...), never into a local copy of the array.
+// Answers DAO on MongoDB (Phase 4). Every function returns a Promise; routes await them.
 import { v4 as uuidv4 } from "uuid";
-
-// Oldest first, so answers read top to bottom in order.
-const byCreatedAt = (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+import model from "./model";
 
 export default function AnswersDao(db) {
-  const findAnswersForPost = (postId) =>
-    db.answers.filter((a) => a.post === postId).sort(byCreatedAt);
+  // Oldest first, so answers read top to bottom in order.
+  const findAnswersForPost = (postId) => model.find({ post: postId }).sort({ createdAt: 1 }).lean();
 
   // For Class at a Glance: answers on the given posts (the caller passes
   // only the posts the signed-in user can see).
   const findAnswersForPosts = (postIds) =>
-    db.answers.filter((a) => postIds.includes(a.post)).sort(byCreatedAt);
+    model.find({ post: { $in: postIds } }).sort({ createdAt: 1 }).lean();
 
-  const findAnswerById = (answerId) => db.answers.find((a) => a._id === answerId);
+  const findAnswerById = (answerId) => model.findById(answerId).lean();
 
-  const createAnswer = (answer) => {
-    const newAnswer = { ...answer, _id: uuidv4(), createdAt: new Date().toISOString() };
-    db.answers = [...db.answers, newAnswer];
-    return newAnswer;
-  };
+  const createAnswer = async (answer) =>
+    (await model.create({ ...answer, _id: uuidv4(), createdAt: new Date().toISOString() })).toObject();
 
   // Only the text can change; post, author, authorRole and createdAt stay.
-  const updateAnswer = (answerId, text) => {
-    db.answers = db.answers.map((a) => (a._id === answerId ? { ...a, text } : a));
+  const updateAnswer = async (answerId, text) => {
+    await model.updateOne({ _id: answerId }, { $set: { text } });
     return findAnswerById(answerId);
   };
 
-  const deleteAnswer = (answerId) => {
-    db.answers = db.answers.filter((a) => a._id !== answerId);
-  };
+  const deleteAnswer = (answerId) => model.deleteOne({ _id: answerId });
 
   return { findAnswersForPost, findAnswersForPosts, findAnswerById, createAnswer, updateAnswer, deleteAnswer };
 }

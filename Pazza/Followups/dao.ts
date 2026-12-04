@@ -1,42 +1,33 @@
 // ===== OWNER: P3 =====
-// Follow-ups DAO. A discussion has parent: null; a reply's parent is the id of
-// the discussion or reply it answers. DAO rule: always write back onto db.followups.
+// Follow-ups DAO on MongoDB (Phase 4). Every function returns a Promise; routes await them.
 import { v4 as uuidv4 } from "uuid";
-
-const byCreatedAt = (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+import model from "./model";
 
 export default function FollowupsDao(db) {
-  const findFollowupsForPost = (postId) =>
-    db.followups.filter((f) => f.post === postId).sort(byCreatedAt);
+  // Oldest first, so discussions and replies read top to bottom in order.
+  const findFollowupsForPost = (postId) => model.find({ post: postId }).sort({ createdAt: 1 }).lean();
 
-  const findFollowupById = (followupId) => db.followups.find((f) => f._id === followupId);
+  const findFollowupById = (followupId) => model.findById(followupId).lean();
 
-  const createFollowup = (followup) => {
-    const newFollowup = { ...followup, _id: uuidv4(), createdAt: new Date().toISOString() };
-    db.followups = [...db.followups, newFollowup];
-    return newFollowup;
-  };
+  const createFollowup = async (followup) =>
+    (await model.create({ ...followup, _id: uuidv4(), createdAt: new Date().toISOString() })).toObject();
 
   // Only text and resolved can change.
-  const updateFollowup = (followupId, changes) => {
-    db.followups = db.followups.map((f) => (f._id === followupId ? { ...f, ...changes } : f));
+  const updateFollowup = async (followupId, changes) => {
+    await model.updateOne({ _id: followupId }, { $set: changes });
     return findFollowupById(followupId);
   };
 
   // Deletes the follow-up and every reply below it, at any depth.
-  const deleteFollowup = (followupId) => {
-    const toDelete = new Set([followupId]);
-    let grew = true;
-    while (grew) {
-      grew = false;
-      for (const f of db.followups) {
-        if (f.parent && toDelete.has(f.parent) && !toDelete.has(f._id)) {
-          toDelete.add(f._id);
-          grew = true;
-        }
-      }
+  const deleteFollowup = async (followupId) => {
+    const toDelete = [followupId];
+    let level = [followupId];
+    while (level.length) {
+      const children = await model.find({ parent: { $in: level } }, { _id: 1 }).lean();
+      level = children.map((c) => c._id as string).filter((id) => !toDelete.includes(id));
+      toDelete.push(...level);
     }
-    db.followups = db.followups.filter((f) => !toDelete.has(f._id));
+    await model.deleteMany({ _id: { $in: toDelete } });
   };
 
   return { findFollowupsForPost, findFollowupById, createFollowup, updateFollowup, deleteFollowup };

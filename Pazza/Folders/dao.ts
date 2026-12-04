@@ -64,19 +64,6 @@ export default function FoldersDao(db) {
         { $set: { folders: [await otherId()] } },
       );
     }
-
-    // TEMP until P2's Phase 4: posts are still served from memory (db.posts),
-    // so fix them there too. P2 deletes this block when the Posts DAO uses PostModel.
-    if (Array.isArray(db.posts)) {
-      const fallback = db.posts.some((p) => p.folders.length === 1 && p.folders[0] === folderId)
-        ? await otherId()
-        : null;
-      db.posts = db.posts.map((p) => {
-        if (!p.folders.includes(folderId)) return p;
-        const remaining = p.folders.filter((id) => id !== folderId);
-        return { ...p, folders: remaining.length ? remaining : [fallback] };
-      });
-    }
   };
 
   return { findFoldersForCourse, findFolderById, nameTaken, createFolder, updateFolder, deleteFolder };

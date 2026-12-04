@@ -48,15 +48,12 @@ export default function PostsDao(db) {
     return findPostById(postId);
   };
 
-  // Deleting a post also removes its answers and follow-ups. Reached through the
-  // connection rather than P3's models, which do not exist until their Phase 4;
-  // the collections are the same either way, so this keeps working afterwards.
+  // Deleting a post also removes its answers and follow-ups (same MongoDB
+  // collections that P3's AnswerModel and FollowupModel use).
   const deletePost = async (postId) => {
     await model.deleteOne({ _id: postId });
     await mongoose.connection.collection("answers").deleteMany({ post: postId });
     await mongoose.connection.collection("followups").deleteMany({ post: postId });
-    if (Array.isArray(db.answers)) db.answers = db.answers.filter((a) => a.post !== postId);
-    if (Array.isArray(db.followups)) db.followups = db.followups.filter((f) => f.post !== postId);
   };
 
   // views + 1, and the viewer joins viewedBy, which drives the unread count.
